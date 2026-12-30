@@ -1,0 +1,40 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: taskmanager
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: taskmanager
+
+  template:
+    metadata:
+      labels:
+        app: taskmanager
+
+    spec:
+      containers:
+        - name: taskmanager
+          image: taskmanager:1.0
+          imagePullPolicy: Never
+
+          ports:
+            - containerPort: 8081
+
+          env:
+            - name: DB_URL
+              value: "jdbc:mysql://mysql-service:3306/taskmanager_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+
+            - name: DB_USERNAME
+              value: "root"
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_ROOT_PASSWORD

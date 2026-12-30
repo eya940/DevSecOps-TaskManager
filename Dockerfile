@@ -1,29 +1,26 @@
-
-# Étape 1 : Construire l'application
-FROM maven:3.9-eclipse-temurin-21 AS build
+# Étape 1 : Construction de l'application
+FROM maven:3.9.9-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
-COPY pom.xml .
-COPY .mvn .mvn
-COPY mvnw .
+COPY . .
 
 RUN chmod +x mvnw
 
-COPY src ./src
+RUN ./mvnw -B clean package -DskipTests
 
-RUN ./mvnw clean package -DskipTests
-
-# Étape 2 : Créer l'image finale
+# Étape 2 : Image d'exécution
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
-COPY --from=build /app/target/*.jar app.jar
+# Créer un utilisateur non-root pour la sécurité
+RUN groupadd --system spring && useradd --system --gid spring spring
 
-# Utiliser un utilisateur non-root
-RUN useradd -m appuser
-USER appuser
+# Copier le fichier JAR généré
+COPY --from=build /app/target/taskmanager-0.0.1-SNAPSHOT.jar app.jar
+
+USER spring
 
 EXPOSE 8081
 

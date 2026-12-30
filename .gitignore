@@ -39,3 +39,18 @@ build/
 # Local configuration
 application-local.properties
 application-secret.properties
+
+# Local secrets and backups
+.env
+.env.*
+!.env.example
+*.sql
+*.bak
+Jenkinsfile.bak
+/minikube-linux-amd64
+
+# Local backups and generated files
+*.sql
+*.bak
+Jenkinsfile.bak
+/minikube-linux-amd64
