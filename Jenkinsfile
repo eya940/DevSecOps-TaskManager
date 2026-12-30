@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -20,14 +19,8 @@ pipeline {
 
         stage('Test') {
             steps {
-                echo 'Execution des tests unitaires avec MySQL'
-                withEnv([
-                    'DB_URL=jdbc:mysql://10.0.2.2:3306/taskmanager_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC',
-                    'DB_USERNAME=root',
-                    'DB_PASSWORD='
-                ]) {
-                    sh './mvnw test'
-                }
+                echo 'Execution des tests unitaires avec H2'
+                sh './mvnw test'
             }
         }
 
@@ -45,7 +38,7 @@ pipeline {
             }
         }
 
-                stage('OWASP Dependency-Check') {
+        stage('OWASP Dependency-Check') {
             steps {
                 echo 'Analyse des dependances avec OWASP Dependency-Check'
                 sh '''
@@ -80,4 +73,3 @@ pipeline {
         }
     }
 }
-
