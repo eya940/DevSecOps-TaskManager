@@ -62,6 +62,33 @@ pipeline {
                 sh 'docker build -t taskmanager:1.0 .'
             }
         }
+
+        stage('Trivy Image Scan') {
+            steps {
+                echo 'Analyse des vulnerabilites de l image avec Trivy'
+                sh '''
+                    trivy image \
+                        --cache-dir /home/eya/.cache/trivy \
+                        --skip-db-update \
+                        --skip-java-db-update \
+                        --skip-version-check \
+                        --scanners vuln \
+                        --pkg-types os \
+                        --severity HIGH,CRITICAL \
+                        --format table \
+                        --output target/trivy-report.txt \
+                        taskmanager:1.0
+
+                    cat target/trivy-report.txt
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'target/trivy-report.txt',
+                                     allowEmptyArchive: true
+                }
+            }
+        }
     }
 
     post {
